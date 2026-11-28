@@ -29,6 +29,8 @@ dependencies = [
     "uvicorn[standard]>=0.54.0",
     "syhwp>=0.0.8",
     "docling>=2.150.0",
+    "markdown>=3.11.4",
+    "bleach>=6.4.0",
 ]
 
 [dependency-groups]

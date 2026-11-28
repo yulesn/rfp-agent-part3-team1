@@ -14,6 +14,8 @@ import random
 import re
 import time
 from uuid import uuid4
+import bleach
+import markdown
 
 import httpx
 import streamlit as st
@@ -854,6 +856,88 @@ div.stButton > button span {
         max-width: 95%;
     }
 }
+
+
+/* 표 전용 가로 스크롤 영역 */
+.chat-body .table-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 18px 0;
+    border: 1px solid #E2EAF2;
+    border-radius: 12px;
+    background: #FFFFFF;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* 표 기본 디자인 */
+.chat-body table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    font-size: 0.88rem;
+    color: #334155;
+}
+
+/* 헤더 */
+.chat-body th {
+    background: #EAF1F8;
+    color: #334B68;
+    font-weight: 700;
+    padding: 13px 15px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #DCE6F0;
+}
+
+/* 표 내용 */
+.chat-body td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #EDF1F5;
+    text-align: left;
+    min-width: 90px;
+    line-height: 1.6;
+    white-space: normal;
+    background: #FFFFFF;
+    transition: background 0.15s ease;
+}
+
+/* 모든 행 동일한 배경 */
+.chat-body tbody tr td {
+    background: #FFFFFF;
+}
+
+/* 마우스 오버 */
+.chat-body tbody tr:hover td {
+    background: #F0F7FD;
+}
+
+/* 마지막 행 하단 테두리 */
+.chat-body tr:last-child td {
+    border-bottom: none;
+}
+
+/* 코드 블록 */
+.chat-body pre {
+    background: #F3F6FA;
+    padding: 14px;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.chat-body code {
+    background: #F3F6FA;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+}
+
 </style>
 """
 
@@ -868,10 +952,62 @@ FACES = {
 
 
 def _format_text(text: str) -> str:
-    """사용자/AI 텍스트를 안전하게 HTML 줄바꿈·볼드 처리합니다."""
-    escaped = html.escape(text)
-    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
-    return escaped.replace("\n", "<br>")
+    """마크다운을 HTML로 변환하고 허용된 태그만 출력합니다."""
+
+    # 표의 첫 번째 열 제목을 #에서 구분으로 변경
+    text = re.sub(
+        r"(?m)^(\s*\|\s*)#(\s*\|)",
+        r"\1구분\2",
+        text,
+        count=1,
+    )
+
+    # 마크다운을 HTML로 변환
+    rendered = markdown.markdown(
+        text,
+        extensions=[
+            "tables",
+            "fenced_code",
+            "nl2br",
+        ],
+    )
+
+    # 표를 별도 가로 스크롤 영역으로 감싸기
+    rendered = rendered.replace(
+        "<table>",
+        '<div class="table-wrapper"><table>'
+    )
+    rendered = rendered.replace(
+        "</table>",
+        "</table></div>"
+    )
+
+    # 허용할 HTML 태그
+    allowed_tags = [
+        "div",
+        "p", "br",
+        "strong", "b", "em", "i",
+        "h1", "h2", "h3", "h4", "h5", "h6",
+        "ul", "ol", "li",
+        "table", "thead", "tbody", "tr", "th", "td",
+        "pre", "code",
+        "blockquote", "hr",
+        "a",
+    ]
+
+    allowed_attributes = {
+        "a": ["href", "title"],
+        "div": ["class"],
+    }
+
+    # 안전한 HTML만 반환
+    return bleach.clean(
+        rendered,
+        tags=allowed_tags,
+        attributes=allowed_attributes,
+        protocols=["http", "https", "mailto"],
+        strip=True,
+    )
 
 
 def render_chat_bubble(role: str, content: str) -> None:
