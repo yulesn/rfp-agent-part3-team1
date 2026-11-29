@@ -103,7 +103,7 @@ def test_streamlit_displays_evidence_for_each_turn(monkeypatch):
     assert not app.exception
     assert not app.error
     assert app.expander[0].label == "검색된 원문 근거 보기 (1개)"
-    assert app.expander[0].get("text")[0].value == "예산 근거"
+    assert "예산 근거" in app.expander[0].markdown[0].value
     assert "쪽" not in app.expander[0].get("caption")[0].value
 
     app.chat_input[0].set_value("그럼 참가 자격은?").run()
@@ -111,7 +111,7 @@ def test_streamlit_displays_evidence_for_each_turn(monkeypatch):
     assert not app.error
     assert calls == [None, {"doc_id": "a.pdf"}]
     assert len(app.expander) == 2
-    assert [entry.value for entry in app.expander[1].get("text")] == ["참가 자격 근거"]
+    assert "참가 자격 근거" in app.expander[1].markdown[0].value
     assert "PDF 7쪽" in app.expander[1].get("caption")[0].value
 
     app.chat_input[0].set_value("고마워").run()
