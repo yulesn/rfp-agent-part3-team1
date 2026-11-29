@@ -1,5 +1,7 @@
-# default.yaml 에서 llm 만 vLLM(qwen3.5 9B)으로 바꾼 설정. Ollama(gemma4) 와 비교 실험용
-# (vLLM 은 gemma4 를 지원하지 않아 qwen 사용)
+# default.yaml 에서 llm 만 vLLM(gemma4 12B FP8)으로 바꾼 설정. 같은 모델로 Ollama 와 서빙 엔진 비교 실험용
+# VM 서버: vllm serve RedHatAI/gemma-4-12B-it-FP8-Dynamic --kv-cache-dtype fp8 --max-model-len 16384
+#   --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 --chat-template <gemma4 tool 템플릿>
+#   (vLLM nightly 필요)
 # 먼저 SSH 터널: ssh -L 8000:localhost:8000 spai1413@<VM 외부 IP>
 # 실행: uv run python scripts/ask.py "질문" --config configs/vllm.yaml
 
@@ -25,7 +27,7 @@ retrieval:
 
 llm:
   provider: vllm                 # GCP VM vLLM 서버 (OpenAI 호환, SSH 터널 필요)
-  model: Qwen/Qwen3.5-9B         # vLLM 에 띄운 모델 이름. curl localhost:8000/v1/models 의 id 와 똑같이
+  model: RedHatAI/gemma-4-12B-it-FP8-Dynamic  # vLLM 에 띄운 모델 이름. curl localhost:8000/v1/models 의 id 와 똑같이
   base_url: http://localhost:8000/v1
   api_key: EMPTY
   enable_thinking: false         # 생각 토큰 끄기 (켜면 느리고, 길면 빈 답이 나옴)
