@@ -18,7 +18,7 @@
 
 - 📄 최종 보고서 [PDF](https://drive.google.com/file/d/11Lju5IaIBiJq4Xph9xsiLIfmzXsZlsB9/view?usp=sharing),   [Google docs](https://docs.google.com/document/d/1zSuG8QXw9C3RRXdkzldr19Ij-xSSlL29KL5MOr27yIc/edit?tab=t.0#heading=h.ez07vf8d91ly)
 - 📝 [협업일지](https://app.notion.com/p/68e0e4c599d44e95a1f3b26ea0e50af4)
-- 🏛️ [팀 노션](https://app.notion.com/p/413232ca6c7b812099f3f7e9436693d2) (회의록, 실험 로그, 의사결정 로그)
+- 🏛️ [팀 노션](https://app.notion.com/p/413232ca6c7b812099f3f7e9436693d2) 
 
 ## 프로젝트 개요
 
