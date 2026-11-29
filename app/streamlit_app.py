@@ -962,6 +962,10 @@ def _format_text(text: str) -> str:
         count=1,
     )
 
+    # 하위 목록 들여쓰기를 4칸으로 맞추기
+    # (python-markdown 은 4칸부터 하위 목록으로 봅니다. 요약 도구·LLM 은 2칸으로 써서 한 단계로 펼쳐졌습니다.)
+    text = re.sub(r"(?m)^ {1,3}(?=(?:[-*+]|\d+\.) )", "    ", text)
+
     # 마크다운을 HTML로 변환
     rendered = markdown.markdown(
         text,
@@ -1008,6 +1012,42 @@ def _format_text(text: str) -> str:
         protocols=["http", "https", "mailto"],
         strip=True,
     )
+
+
+_TABLE_SEPARATOR = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$")
+
+
+def _repair_tables(text: str) -> str:
+    """청크로 잘린 마크다운 표도 표로 보이도록 고칩니다.
+
+    청크가 표 중간에서 시작하면 헤더 구분선(|---|)이 없어 마크다운이 표로 인식하지 못합니다.
+    구분선이 없는 표는 첫 행을 헤더로 보고 구분선을 넣고, 표 앞뒤에는 빈 줄을 둡니다.
+    """
+    lines = text.splitlines()
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        if not lines[i].strip().startswith("|"):
+            out.append(lines[i])
+            i += 1
+            continue
+        block = []
+        while i < len(lines) and lines[i].strip().startswith("|"):
+            block.append(lines[i].strip())
+            i += 1
+        if not any(_TABLE_SEPARATOR.match(row) for row in block):
+            cols = max(len(block[0].strip("|").split("|")), 1)
+            block.insert(1, "|" + "---|" * cols)
+        if out and out[-1].strip():
+            out.append("")
+        out.extend(block)
+        out.append("")
+    return "\n".join(out)
+
+
+def _format_evidence(snippet: str) -> str:
+    """원문 근거 청크를 HTML 로 바꿉니다. 마크다운 표는 실제 표로 보입니다."""
+    return _format_text(_repair_tables(snippet))
 
 
 def render_chat_bubble(role: str, content: str) -> None:
@@ -1141,7 +1181,10 @@ with left_col:
                             prefix = "PDF " if source_name.lower().endswith(".pdf") else ""
                             citation.append(f"{prefix}{page}쪽")
                         st.caption(" | ".join(citation))
-                        st.text(str(item.get("snippet") or ""))
+                        st.markdown(
+                            f'<div class="chat-body evidence-body">{_format_evidence(str(item.get("snippet") or ""))}</div>',
+                            unsafe_allow_html=True,
+                        )
 
 user_input = st.chat_input("공고에 대해 무엇이든 물어보세요...")
 incoming_question = selected_example or user_input
