@@ -934,7 +934,7 @@ div.stButton > button span {
     background: #F3F6FA;
     padding: 2px 5px;
     border-radius: 4px;
-}
+
 
 }
 
